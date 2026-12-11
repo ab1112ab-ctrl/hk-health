@@ -88,6 +88,12 @@ small{color:var(--mut)}
 .fitem .n{flex:1}
 textarea,input.tx{font:inherit;font-size:15px;background:#0f172a;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;width:100%}
 .rec b{color:#86efac}.nrec b{color:#fca5a5}
+.rings{display:flex;justify-content:space-around;gap:4px;margin-top:6px}
+.ringb{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1}.ringb b{font-size:15px}.ringb small{color:#94a3b8;font-size:12px;line-height:1.3}
+.score{text-align:center;font-size:22px;font-weight:800;margin:12px 0 6px}.score small{font-size:14px;color:#94a3b8;font-weight:600}
+table.wk{width:100%;border-collapse:collapse;text-align:center;margin:8px 0;font-size:18px}table.wk th{font-size:13px;color:#94a3b8;font-weight:600;padding:4px 0}table.wk td{padding:5px 0}table.wk td.fut{color:#475569}table.wk tr.tot td{font-size:15px;font-weight:800;color:#fde68a}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.cw{text-align:center;font-size:12px;color:#94a3b8}
+.cd{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1.1}.cd small{font-size:10px}.cd.fut{background:#1e293b;color:#475569}
 .msn{border-top:1px solid var(--line);padding:12px 0}
 .msn.done{display:flex;align-items:center;padding:6px 0;opacity:.55;border-top:0}
 .clear{margin:10px 0;padding:12px;border-radius:12px;background:#14532d;color:#bbf7d0;font-size:18px;font-weight:800;text-align:center}
@@ -521,6 +527,7 @@ function renderEx(){
            ...strs.map(s=>({t:'st',id:s.id,name:'🧘 '+s.name,reps:s.sec+'초',how:s.how.join(' '),q:STRQ[s.id],done:!!(wo.st||{})[s.id]}))];
   const dn=M.filter(m=>m.done).length,all=dn===M.length;
   // 다 깨면 저절로 '운동 완료' 기록, 하나라도 되돌리면 취소
+  if(woOk(d.wo,lv)&&(d.wo.dn!==dn||d.wo.tot!==M.length)){d.wo.dn=dn;d.wo.tot=M.length;save();} // 통계용
   if(all&&!(d.wo&&d.wo.doneAt)&&woOk(d.wo,lv)){d.wo.doneAt=Date.now();save();}
   if(!all&&d.wo&&d.wo.doneAt&&woOk(d.wo,lv)){d.wo.doneAt=null;save();}
   const yt=m=>m.q?`<a class="yt" href="${ytUrl(m.q)}" target="_blank" rel="noopener">▶ 영상</a>`:'';
@@ -584,6 +591,66 @@ function bars(vals,lab,fmt,color,ref){
   return `<div class="bars" style="position:relative">${ref?`<div class="line7" style="bottom:${100*ref/max}%"></div>`:''}${vals.map(v=>`<div style="height:${100*(v||0)/max}%;background:${typeof color==='function'?color(v):color};${v?'':'opacity:.25'}">${!many&&v?`<span>${fmt(v)}</span>`:''}</div>`).join('')}</div>
   <div class="bl">${lab.map((l,i)=>`<span>${!many||i%5===0||i===lab.length-1?l:''}</span>`).join('')}</div>`;
 }
+/* ── 건강 성적표 (12/11): 식단·운동·수면 3가지를 날마다 ✅🟡❌ ── */
+const EMO={2:'✅',1:'🟡',0:'❌','-1':'⬜'};
+function firstDay(){const ks=Object.keys(S.days).filter(k=>{const d=S.days[k];return d&&Object.keys(d).length;}).sort();const s=S.sessions.map(x=>dkey(x.start)).sort();return [ks[0],s[0],today()].filter(Boolean).sort()[0];}
+function pillars(k){
+  const d=getDay(k),T=targets(),F=foodSum(k),isT=k===today(),pre=k<firstDay();
+  let food={s:-1,p:0,txt:'기록 없음'};
+  if(F.n){const pr=F.p/T.p,kc=F.k/T.kcal;food={s:pr>=0.85&&kc<=1.1?2:pr>=0.6&&kc<=1.25?1:0,p:Math.min(1,pr),txt:`단백질 ${Math.round(F.p)}/${T.p}g · ${Math.round(F.k)}kcal`};}
+  else if(!isT&&!pre)food={s:0,p:0,txt:'기록 없음'};
+  const wo=d.wo||{},ran=(d.run||{}).km>0;
+  let ex;
+  if(wo.doneAt||ran)ex={s:2,p:1,txt:(wo.doneAt?'미션 클리어':'')+(ran?(wo.doneAt?' · ':'')+'🏃 '+d.run.km+'km':'')};
+  else{const part=(wo.dn||0)>0||Object.values(wo.sets||{}).some(a=>a&&a.some(Boolean))||Object.keys(wo.st||{}).length;
+    ex=part?{s:1,p:wo.tot?wo.dn/wo.tot:0.5,txt:`미션 ${wo.dn||'일부'}${wo.tot?'/'+wo.tot:''}`}:{s:isT||pre?-1:0,p:0,txt:isT?'아직 안 함':'안 함'};}
+  const m=sleepMin(d);
+  const sl=m==null?{s:isT||pre?-1:0,p:0,txt:'기록 없음'}:{s:m>=420?2:m>=360?1:0,p:Math.min(1,m/420),txt:durTxt(m*60000)};
+  if(m==null&&!isT&&!pre)sl.s=-1; // 수면은 안 적은 날을 '못 잠'으로 치지 않음
+  const sc=[food,ex,sl].filter(x=>x.s===2).length;
+  return {food,ex,sl,sc,pre};
+}
+function ring(p,col,ico,lab,emo,sub){const r=34,c=2*Math.PI*r;return `<div class="ringb"><svg viewBox="0 0 84 84" width="96" height="96"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#334155" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 42 42)"/><text x="42" y="50" text-anchor="middle" font-size="24">${ico}</text></svg><b>${lab} ${emo}</b><small>${sub}</small></div>`;}
+const scCol=s=>['#3b2a2a','#7c4a12','#3f6212','#15803d'][s];
+let dsView='day',dsOff=0,dashMore=false;
+function pct(arr,key){const v=arr.filter(x=>x[key].s>=0);return v.length?Math.round(100*v.filter(x=>x[key].s===2).length/v.length):null;}
+function pctBars(P){return [['food','🍚 식단','#22c55e'],['ex','🏋 운동','#38bdf8'],['sl','😴 수면','#a78bfa']].map(([k,n,c])=>{const v=pct(P,k);return `<div class="fb"><div class="row"><span>${n}</span><span class="sp"></span><b>${v==null?'-':v+'%'}</b> <span class="mut">지킴</span></div><div class="prog"><i style="width:${v||0}%;background:${c}"></i></div></div>`;}).join('');}
+function grade(P){const v=P.filter(x=>!x.pre).flatMap(x=>[x.food,x.ex,x.sl]).filter(y=>y.s>=0);if(!v.length)return null;const g=Math.round(100*v.filter(y=>y.s===2).length/v.length);return {g,emo:g>=80?'🤩':g>=60?'😀':g>=40?'🙂':g>=20?'😐':'😴'};}
+function healthCard(){
+  const T=today();let body='',title='';
+  if(dsView==='day'){
+    const k=addDays(T,dsOff),P=pillars(k);title=dayLabel(k)+(dsOff===0?' 오늘':'');
+    body=`<div class="rings">${ring(P.food.p,'#22c55e','🍚','식단',EMO[P.food.s],P.food.txt)}${ring(P.ex.p,'#38bdf8','🏋','운동',EMO[P.ex.s],P.ex.txt)}${ring(P.sl.p,'#a78bfa','😴','수면',EMO[P.sl.s],P.sl.txt)}</div>
+     <div class="score">${P.sc===3?'🏆 완벽한 하루!':'⭐'.repeat(P.sc)+'☆'.repeat(3-P.sc)+` <small>${P.sc}/3 지킴</small>`}</div>
+     <div class="mut" style="text-align:center">기준: 식단 = 단백질 목표 85%↑ + 칼로리 110%↓ · 운동 = 미션 클리어나 달리기 · 수면 = 7시간↑</div>`;
+  }else if(dsView==='week'){
+    const t=keyDate(T),mon=addDays(T,-((t.getDay()+6)%7)+dsOff*7),ks=Array.from({length:7},(_,i)=>addDays(mon,i)),P=ks.map(pillars);
+    const prev=Array.from({length:7},(_,i)=>pillars(addDays(mon,i-7))),g=grade(P),gp=grade(prev);
+    title=dayLabel(ks[0])+' ~ '+dayLabel(ks[6]);
+    const cell=(x,k)=>k>T?'<td class="fut">·</td>':`<td>${EMO[x.s]}</td>`;
+    body=`${g?`<div class="score">${g.emo} 이번 주 ${g.g}점${gp?` <small>${g.g>gp.g?'▲':g.g<gp.g?'▼':'='} 지난주 ${gp.g}점</small>`:''}</div>`:''}
+     <table class="wk"><tr><th></th>${ks.map(k=>`<th>${WD[keyDate(k).getDay()]}<br><small>${keyDate(k).getDate()}</small></th>`).join('')}</tr>
+     <tr><th>🍚</th>${P.map((x,i)=>cell(x.food,ks[i])).join('')}</tr><tr><th>🏋</th>${P.map((x,i)=>cell(x.ex,ks[i])).join('')}</tr><tr><th>😴</th>${P.map((x,i)=>cell(x.sl,ks[i])).join('')}</tr>
+     <tr class="tot"><th>⭐</th>${P.map((x,i)=>ks[i]>T?'<td></td>':`<td>${x.sc===3?'🏆':x.sc}</td>`).join('')}</tr></table>
+     ${pctBars(P.filter((x,i)=>ks[i]<=T))}`;
+  }else{
+    const t=keyDate(T),m0=new Date(t.getFullYear(),t.getMonth()+dsOff,1),y=m0.getFullYear(),mo=m0.getMonth(),nd=new Date(y,mo+1,0).getDate();
+    const ks=Array.from({length:nd},(_,i)=>fmtKey(new Date(y,mo,i+1))).filter(k=>k<=T),P=ks.map(pillars),g=grade(P);
+    title=y+'년 '+(mo+1)+'월';
+    const lead=(m0.getDay()+6)%7;
+    const cells=Array(lead).fill('<div></div>').concat(Array.from({length:nd},(_,i)=>{const k=fmtKey(new Date(y,mo,i+1));if(k>T)return `<div class="cd fut">${i+1}</div>`;const x=pillars(k);
+      return x.pre?`<div class="cd fut">${i+1}</div>`:`<div class="cd" style="background:${scCol(x.sc)}">${i+1}<small>${x.sc===3?'🏆':x.sc?'⭐'.repeat(x.sc):''}</small></div>`;}));
+    const perfect=P.filter(x=>x.sc===3).length;
+    body=`${g?`<div class="score">${g.emo} 이번 달 ${g.g}점 <small>🏆 완벽한 날 ${perfect}일</small></div>`:''}
+     <div class="cal">${['월','화','수','목','금','토','일'].map(w=>`<div class="cw">${w}</div>`).join('')}${cells.join('')}</div>
+     <div class="mut" style="text-align:center;margin:6px 0">색이 진할수록 많이 지킨 날 (⭐ = 지킨 개수)</div>
+     ${pctBars(P)}`;
+  }
+  return `<div class="card"><h2>🏅 건강 성적표</h2>
+   <div class="grid g3">${[['day','하루'],['week','일주일'],['month','한 달']].map(([v,n])=>`<button class="sm ${dsView===v?'sel':''}" data-a="dsView" data-v="${v}">${n}</button>`).join('')}</div>
+   <div class="row" style="margin:10px 0"><button class="sm" data-a="dsOff" data-v="-1">◀</button><span class="sp"></span><b>${title}</b><span class="sp"></span><button class="sm" data-a="dsOff" data-v="1" ${dsOff>=0?'disabled style="opacity:.3"':''}>▶</button></div>
+   ${body}</div>`;
+}
 function renderDash(){
   const N=dashN,T=today(),keys=[];for(let i=N-1;i>=0;i--)keys.push(addDays(T,-i));
   const W=keys.map(dayWork),D=keys.map(getDay);
@@ -604,9 +671,11 @@ function renderDash(){
   if(cur>=7)notes.push('🟠 '+cur+'일째 쉬는 날 없이 일하고 있어요.');
   if(slAvg!=null&&slAvg<420)notes.push('🟠 평균 수면 '+durTxt(slAvg*60000)+' — 성인 권장(7시간 이상)보다 적어요.');
   if(br.i>br.d&&br.i>=3)notes.push('🟠 휴식 무시('+br.i+')가 완료('+br.d+')보다 많아요.');
-  $('#dashBody').innerHTML=`
-  <div class="grid g2" style="margin-bottom:12px"><button class="${N===7?'sel':''}" data-a="dashN" data-v="7">최근 7일</button><button class="${N===30?'sel':''}" data-a="dashN" data-v="30">최근 30일</button></div>
+  $('#dashBody').innerHTML=healthCard()+`
   ${notes.length?`<div class="card warnbox">${notes.join('<br>')}</div>`:''}
+  <div class="card fold"><button class="foldh" data-a="dashMore">📈 자세한 숫자 (근무·수면·몸 상태)<span class="sp"></span>${dashMore?'▲':'▼'}</button></div>
+  ${dashMore?`<div class="grid g2" style="margin-bottom:12px"><button class="${N===7?'sel':''}" data-a="dashN" data-v="7">최근 7일</button><button class="${N===30?'sel':''}" data-a="dashN" data-v="30">최근 30일</button></div>`:''}
+  <div style="${dashMore?'':'display:none'}">
   <div class="card"><h2>⏱ 근무</h2><div class="st">
    <div><b>${totH.toFixed(1)}시간</b><small>총 근무</small></div>
    <div><b>${workDays?(totH/workDays).toFixed(1):'-'}시간</b><small>일한 날 평균</small></div>
@@ -628,7 +697,7 @@ function renderDash(){
    <div><b>${sum('water')}컵</b><small>물 (하루 ${f1(sum('water')/N)})</small></div>
    <div><b>${sum('energy')}캔 · ${sum('coffee')}잔</b><small>에너지드링크 · 커피</small></div>
    ${(()=>{const fs=keys.filter(k=>(getDay(k).food||[]).length).map(foodSum);if(!fs.length)return '<div><b>-</b><small>식단 기록 없음</small></div>';const T=targets();const ap=fs.reduce((a,x)=>a+x.p,0)/fs.length,ak=fs.reduce((a,x)=>a+x.k,0)/fs.length;return `<div><b>${Math.round(ap)}g</b><small>평균 단백질 (목표 ${T.p}g, ${fs.length}일)</small></div><div><b>${Math.round(ak)}</b><small>평균 kcal (목표 ${T.kcal})</small></div>`;})()}</div>
-   ${bars(D.map(d=>d.pain??0),lab,v=>v,v=>v>=6?'#ef4444':v>=4?'#f59e0b':'#94a3b8')}<div class="mut">막대 = 허리 통증</div></div>`;
+   ${bars(D.map(d=>d.pain??0),lab,v=>v,v=>v>=6?'#ef4444':v>=4?'#f59e0b':'#94a3b8')}<div class="mut">막대 = 허리 통증</div></div></div>`;
 }
 
 /* ───────── 식단 ───────── */
@@ -900,6 +969,9 @@ document.addEventListener('click',e=>{
    case 'sessAdd':S.sessions.push({start:tsAt(k,'09:30'),end:tsAt(k,'21:30'),done:0,skip:0,ign:0,manual:true});save();renderRec();break;
    case 'sessDel':{const i=+b.dataset.i;if(armDel===i){S.sessions.splice(i,1);armDel=null;save();}else armDel=i;renderRec();break;}
    case 'dashN':dashN=+v;renderDash();break;
+   case 'dsView':dsView=v;dsOff=0;renderDash();break;
+   case 'dsOff':dsOff=Math.min(0,dsOff+ +v);renderDash();break;
+   case 'dashMore':dashMore=!dashMore;renderDash();break;
    case 'fmeal':fMeal=v;fPh.memo=($('#phMemo')||{}).value||'';renderFood();break;
    case 'fmore':fPh.memo=($('#phMemo')||{}).value||'';fOpen[v]=!fOpen[v];renderFood();break;
    case 'phMode':fPh.memo=($('#phMemo')||{}).value||'';fPh.mode=v;fPh.res=null;fPh.err='';renderFood();break;
