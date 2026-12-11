@@ -88,6 +88,9 @@ small{color:var(--mut)}
 .fitem .n{flex:1}
 textarea,input.tx{font:inherit;font-size:15px;background:#0f172a;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;width:100%}
 .rec b{color:#86efac}.nrec b{color:#fca5a5}
+.msn{border-top:1px solid var(--line);padding:12px 0}
+.msn.done{display:flex;align-items:center;padding:6px 0;opacity:.55;border-top:0}
+.clear{margin:10px 0;padding:12px;border-radius:12px;background:#14532d;color:#bbf7d0;font-size:18px;font-weight:800;text-align:center}
 .foldh{display:flex;width:100%;background:none;border:0;padding:2px 0;font-size:17px;font-weight:700;color:var(--tx);text-align:left}
 details.fold{padding:14px}details.fold>summary{font-size:17px;font-weight:700;cursor:pointer;list-style:none}details.fold>summary::after{content:' ▼';color:var(--mut,#94a3b8);font-size:13px}details.fold[open]>summary::after{content:' ▲'}
 </style>
@@ -152,15 +155,13 @@ details.fold{padding:14px}details.fold>summary{font-size:17px;font-weight:700;cu
 <!-- ───── 식단 ───── -->
 <section class="page" id="p-food"><div id="foodBody"></div></section>
 
-<!-- ───── 스트레칭 ───── -->
-<section class="page" id="p-str">
-  <div id="strBanner"></div>
-  <div class="chips" id="strChips"></div>
-  <div id="strList"></div>
+<!-- ───── 운동 + 스트레칭 = 오늘 미션 (12/11 합침) ───── -->
+<section class="page" id="p-ex"><div id="exBody"></div>
+  <details class="card fold" id="strFold">
+    <summary>🧘 스트레칭 전체 보기 (더 하고 싶을 때)</summary>
+    <div style="margin-top:10px"><div id="strBanner"></div><div class="chips" id="strChips"></div><div id="strList"></div></div>
+  </details>
 </section>
-
-<!-- ───── 운동 ───── -->
-<section class="page" id="p-ex"><div id="exBody"></div></section>
 
 <!-- ───── 기록 ───── -->
 <section class="page" id="p-rec"><div id="recBody"></div></section>
@@ -172,8 +173,7 @@ details.fold{padding:14px}details.fold>summary{font-size:17px;font-weight:700;cu
 <nav>
   <button class="on" data-a="tab" data-p="timer"><b>⏱</b>타이머</button>
   <button data-a="tab" data-p="food"><b>🍚</b>식단</button>
-  <button data-a="tab" data-p="str"><b>🧘</b>스트레칭</button>
-  <button data-a="tab" data-p="ex"><b>🏋</b>운동</button>
+  <button data-a="tab" data-p="ex"><b>🎯</b>미션</button>
   <button data-a="tab" data-p="rec"><b>📝</b>기록</button>
   <button data-a="tab" data-p="dash"><b>📊</b>통계</button>
 </nav>
@@ -478,25 +478,49 @@ function condButtons(k){
   return `<div class="lbl">피로도 (1 쌩쌩 ~ 5 녹초)</div><div class="grid g5">${[1,2,3,4,5].map(v=>`<button class="${d.fatigue===v?'sel':''}" data-a="fat" data-k="${k}" data-v="${v}">${v}</button>`).join('')}</div>
   <div class="lbl">허리 통증 (0 없음 ~ 10 최악)</div><div class="grid g6">${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="${d.pain===v?'sel':''}" data-a="pain" data-k="${k}" data-v="${v}" style="${v>=6&&d.pain!==v?'color:#fca5a5':''}">${v}</button>`).join('')}</div>`;
 }
+// 오늘 추천 스트레칭 3개 (날마다 돌아가며, 루틴에 이미 있는 건 빼고, 허리 통증 6↑이면 무리 가는 것 뺌)
+function dayNo(k){return Math.floor(new Date(k+'T12:00:00').getTime()/864e5);}
+function pickStr(k,R){
+  const inR=new Set(R.list.map(e=>e.id)),n=dayNo(k),out=[];
+  const groups=[['허리'],['고관절','가슴·어깨'],exPl()==='factory'?['손목·전완','목']:['목','손목·전완']];
+  groups.forEach((g,gi)=>{const c=STR.filter(s=>g.includes(s.area)&&!inR.has(s.id)&&!(backOn()&&s.heavy));if(c.length)out.push(c[(n+gi)%c.length]);});
+  return out;
+}
+function streak(){let n=0,k=today();if(!(getDay(k).wo||{}).doneAt)k=addDays(k,-1);while((getDay(k).wo||{}).doneAt){n++;k=addDays(k,-1);}return n;}
 function renderEx(){
   const k=today(),d=getDay(k),au=autoLevel(d);
-  const lv=d.lvOverride||au.lv,R=exSet()[lv],wo=woOk(d.wo,lv)?d.wo:{lv,sets:{}};
-  let tot=0,dn=0;
-  const items=R.list.map(e=>{
-    const arr=wo.sets[e.id]||[];tot+=e.sets;
-    const chips=Array.from({length:e.sets},(_,i)=>{if(arr[i])dn++;return `<button class="${arr[i]?'done':''}" data-a="set" data-id="${e.id}" data-n="${i}">${arr[i]?'✓':''} ${i+1}세트</button>`;}).join('');
-    return `<div class="ex"><div class="row"><h3>${esc(e.name)}</h3><span class="sp"></span><b>${esc(e.reps)}</b></div><div class="mut">${esc(e.how)}</div><div class="sets">${chips}${e.q?`<a class="yt" href="${ytUrl(e.q)}" target="_blank" rel="noopener">▶ 영상</a>`:''}</div></div>`;
-  }).join('');
+  const lv=d.lvOverride||au.lv,R=exSet()[lv],wo=woOk(d.wo,lv)?d.wo:{lv,sets:{},st:{}};
+  const strs=pickStr(k,R);
+  // 미션 = 루틴 운동 + 추천 스트레칭
+  const M=[...R.list.map(e=>{const arr=wo.sets[e.id]||[];const n=Array.from({length:e.sets},(_,i)=>!!arr[i]).filter(Boolean).length;return {t:'ex',id:e.id,name:e.name,reps:e.reps,how:e.how,q:e.q,sets:e.sets,arr,done:n>=e.sets};}),
+           ...strs.map(s=>({t:'st',id:s.id,name:'🧘 '+s.name,reps:s.sec+'초',how:s.how.join(' '),q:STRQ[s.id],done:!!(wo.st||{})[s.id]}))];
+  const dn=M.filter(m=>m.done).length,all=dn===M.length;
+  // 다 깨면 저절로 '운동 완료' 기록, 하나라도 되돌리면 취소
+  if(all&&!(d.wo&&d.wo.doneAt)&&woOk(d.wo,lv)){d.wo.doneAt=Date.now();save();}
+  if(!all&&d.wo&&d.wo.doneAt&&woOk(d.wo,lv)){d.wo.doneAt=null;save();}
+  const yt=m=>m.q?`<a class="yt" href="${ytUrl(m.q)}" target="_blank" rel="noopener">▶ 영상</a>`:'';
+  const card=m=>m.done
+    ?`<div class="msn done"><span>✅ <s>${esc(m.name)}</s></span><span class="sp"></span><button class="sm" data-a="mUndo" data-t="${m.t}" data-id="${m.id}">↩</button></div>`
+    :`<div class="msn"><div class="row"><h3>${esc(m.name)}</h3><span class="sp"></span><b>${esc(m.reps)}</b></div><div class="mut">${esc(m.how)}</div>
+      <div class="sets">${m.t==='ex'?Array.from({length:m.sets},(_,i)=>`<button class="${m.arr[i]?'done':''}" data-a="set" data-id="${m.id}" data-n="${i}">${m.arr[i]?'✓':''} ${m.sets>1?(i+1)+'세트':'완료'}</button>`).join('')
+        :`<button data-a="mst" data-id="${m.id}">완료</button><button class="sm" data-a="doStr" data-id="${m.id}">⏱ 같이 하기</button>`}${yt(m)}</div></div>`;
+  const st=streak();
   $('#exBody').innerHTML=`
   <div class="card"><div class="grid g2">${[['factory','🏭 공장 (기구)'],['home','🏠 집 (맨몸)']].map(([x,t])=>`<button class="${exPl()===x?'sel':''}" data-a="exPl" data-v="${x}">${t}</button>`).join('')}</div></div>
   <div class="card"><h2>오늘 컨디션</h2>${condButtons(k)}</div>
-  <div class="card"><div class="row"><h2 style="margin:0">오늘 루틴: ${R.name}</h2><span class="sp"></span><span class="mut">약 ${R.min}분</span></div>
+  <div class="card"><div class="row"><h2 style="margin:0">오늘 루틴: ${R.name}</h2><span class="sp"></span><span class="mut">약 ${R.min+3}분</span></div>
    <div class="mut" style="margin:4px 0 8px">${d.lvOverride?'직접 고름':esc(au.why)}</div>
    <div class="grid g3">${['basic','light','rec'].map(x=>`<button class="sm ${lv===x?'sel':''}" data-a="lv" data-v="${x}">${EX[x].name}</button>`).join('')}</div>
    ${d.lvOverride?'<button class="sm" style="margin-top:6px" data-a="lv" data-v="">↺ 자동으로</button>':''}
   </div>
-  <div class="card">${items}
-   <button class="big ${d.wo&&d.wo.doneAt?'':'go'}" data-a="woDone">${d.wo&&d.wo.doneAt?'✅ '+hm(d.wo.doneAt)+' 완료함 (다시 누르면 취소)':'운동 완료 ('+dn+'/'+tot+'세트)'}</button></div>
+  <div class="card">
+   <div class="row"><h2 style="margin:0">🎯 오늘 미션</h2><span class="sp"></span><b style="font-size:20px">${dn} / ${M.length}</b></div>
+   <div class="prog" style="margin:8px 0 4px"><i style="width:${100*dn/M.length}%;background:${all?'#22c55e':'#38bdf8'}"></i></div>
+   <div class="mut">🔥 연속 클리어 ${st}일${st>=3?' — 잘하고 있어요!':''}</div>
+   ${all?`<div class="clear">🎉 오늘 미션 클리어! <small>${hm(d.wo.doneAt)}</small></div>`:''}
+   ${M.filter(m=>!m.done).map(card).join('')}
+   ${dn?`<div style="margin-top:10px">${M.filter(m=>m.done).map(card).join('')}</div>`:''}
+  </div>
   <div class="card badbox"><b>이럴 땐 운동 말고 병원</b><div class="mut" style="margin-top:4px">다리로 내려가는 저림·힘 빠짐 / 대소변 이상 / 열이 나거나 밤에 누워 있어도 심해지는 통증 / 넘어지거나 부딪친 뒤 생긴 통증. 이 앱은 건강 습관 기록용이고 진료를 대신하지 않아요.</div></div>`;
 }
 
@@ -807,7 +831,7 @@ function go(p){
 }
 function renderPage(){
   renderTimer();
-  if(cur==='food')renderFood();if(cur==='str')renderStr();if(cur==='ex')renderEx();if(cur==='rec')renderRec();if(cur==='dash')renderDash();
+  if(cur==='food')renderFood();if(cur==='ex'){renderEx();renderStr();}if(cur==='rec')renderRec();if(cur==='dash')renderDash();
 }
 let armImp=false;
 document.addEventListener('click',e=>{
@@ -832,6 +856,9 @@ document.addEventListener('click',e=>{
    case 'pain':{const d=day(k);d.pain=d.pain===+v?null:+v;save();renderPage();break;}
    case 'lv':{const d=day(today());d.lvOverride=v||null;save();renderEx();break;}
    case 'exPl':S.exPlace=v;save();renderEx();break;
+   case 'mst':case 'mUndo':{const d=day(today()),lv=d.lvOverride||autoLevel(d).lv;if(!woOk(d.wo,lv))d.wo={lv,pl:exPl(),sets:{}};d.wo.st=d.wo.st||{};
+     const id=b.dataset.id;if(a==='mst')d.wo.st[id]=true;else if(b.dataset.t==='st')delete d.wo.st[id];else delete d.wo.sets[id];
+     if(a==='mst')buzz(60);save();renderEx();break;}
    case 'set':{const d=day(today()),lv=d.lvOverride||autoLevel(d).lv;if(!woOk(d.wo,lv))d.wo={lv,pl:exPl(),sets:{}};const ar=d.wo.sets[b.dataset.id]||(d.wo.sets[b.dataset.id]=[]);ar[+b.dataset.n]=!ar[+b.dataset.n];save();renderEx();break;}
    case 'woDone':{const d=day(today()),lv=d.lvOverride||autoLevel(d).lv;if(!woOk(d.wo,lv))d.wo={lv,pl:exPl(),sets:{}};d.wo.doneAt=d.wo.doneAt?null:Date.now();save();renderEx();break;}
    case 'recDay':{const n=addDays(recK||today(),+v);recK=n>today()?today():n;renderRec();break;}
