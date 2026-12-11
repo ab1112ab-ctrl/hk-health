@@ -95,9 +95,7 @@ details.fold{padding:14px}details.fold>summary{font-size:17px;font-weight:700;cu
 <body>
 <header>
   <h1>💪 건강관리</h1>
-  <span class="d" id="hdDate"></span>
-  <button class="sm" data-a="back" id="hdBack">허리 모드</button>
-</header>
+  <span class="d" id="hdDate"></span></header>
 
 <main>
 <!-- ───── 타이머 ───── -->
@@ -313,7 +311,7 @@ function dayWork(k){
   return {ms,done,skip,ign,n};
 }
 function backAuto(){const p=getDay(today()).pain;return p!=null&&p>=6;}
-const backOn=()=>S.backMode||backAuto();
+const backOn=()=>backAuto(); // 12/11 허리 모드 버튼 없앰 — 오늘 허리 통증 6 이상 기록했을 때만 저절로
 
 /* ───────── 알림·진동·화면 켜두기 ───────── */
 let swReg=null;
@@ -443,8 +441,6 @@ function renderTimer(){
   $('#tmToday').textContent='오늘 근무 '+durTxt(w.ms);
   for(const k of ['vib','noti','wake'])$('#o'+k[0].toUpperCase()+k.slice(1)).classList.toggle('sel',!!S.set[k]);
   $('#hdDate').textContent=dayLabel(today());
-  const hb=$('#hdBack');hb.classList.toggle('sel',backOn());
-  hb.textContent=backOn()?(S.backMode?'허리 모드 켬':'허리 모드(자동)'):'허리 모드';
 }
 function tick(){
   const now=Date.now();
@@ -459,10 +455,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();wa
 let strArea='전체';
 function renderStr(){
   const bm=backOn();
-  $('#strBanner').innerHTML=bm?`<div class="card badbox">🩹 <b>허리 아픈 날 모드</b> — 허리 부담이 큰 동작은 빼고 보여줘요.${S.backMode?'':' (오늘 통증 '+getDay(today()).pain+' 기록으로 자동)'}</div>`:'';
+  $('#strBanner').innerHTML=bm?`<div class="mut" style="margin-bottom:8px">🩹 오늘 허리 통증 ${getDay(today()).pain} → 허리에 부담 큰 동작은 잠깐 뺐어요</div>`:'';
   $('#strChips').innerHTML=['전체',...AREAS].map(a=>`<button class="sm ${a===strArea?'sel':''}" data-a="area" data-v="${a}">${a}</button>`).join('');
   const L=STR.filter(s=>(strArea==='전체'||s.area===strArea)&&!(bm&&s.heavy));
-  $('#strList').innerHTML=L.map(s=>`<div class="card str"><div class="row"><h3>${esc(s.name)}</h3><span class="tag">${s.area}</span>${s.heavy?'<span class="tag r">허리 아픈 날 제외</span>':''}<span class="sp"></span><b>${s.sec}초</b></div>
+  $('#strList').innerHTML=L.map(s=>`<div class="card str"><div class="row"><h3>${esc(s.name)}</h3><span class="tag">${s.area}</span><span class="sp"></span><b>${s.sec}초</b></div>
     <ol>${s.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ol><div class="care">⚠ ${esc(s.care)}</div>
     <div class="row" style="margin-top:8px"><button class="sm" data-a="doStr" data-id="${s.id}">⏱ 지금 하기</button>${STRQ[s.id]?`<a class="yt" href="${ytUrl(STRQ[s.id])}" target="_blank" rel="noopener">▶ 영상 보기</a>`:''}</div></div>`).join('')+
     (bm?`<div class="mut">빠진 동작 ${STR.filter(s=>s.heavy).length}개: ${STR.filter(s=>s.heavy).map(s=>s.name).join(', ')}</div>`:'');
@@ -830,7 +826,6 @@ document.addEventListener('click',e=>{
      alert(m+'분 뒤 알림 시험을 맞췄어요.\n지금 화면을 끄고 핏3가 울리는지 보세요.');
      setTimeout(()=>{const late=Math.round((Date.now()-due)/1000);buzz([300,150,300,150,300]);
        notify('🔔 '+m+'분 뒤 알림 시험',late<=20?'제때 왔어요 ✅ (화면 꺼져도 OK)':'⚠ '+(late>=60?Math.floor(late/60)+'분 ':'')+(late%60)+'초 늦게 왔어요');},m*60000);});break;
-   case 'back':S.backMode=!S.backMode;save();renderPage();break;
    case 'area':strArea=v;renderStr();break;
    case 'doStr':{const s=byId(b.dataset.id);brkMode='free';free={start:Date.now(),len:s.sec*1000};cdBuzzed=false;showBrk([s.id]);break;}
    case 'fat':{const d=day(k);d.fatigue=d.fatigue===+v?null:+v;save();renderPage();break;}
