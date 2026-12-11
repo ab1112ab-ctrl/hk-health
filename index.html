@@ -250,6 +250,33 @@ const EX={
   {id:'chin',name:'턱 당기기',q:'턱 당기기 운동 거북목',reps:'10회',sets:1,how:'3초씩. 고개 숙이지 말고 뒤로 밀기.'},
  ]},
 };
+// 🏠 집 루틴 (기구 없이 맨몸, 집이라 바닥 동작 OK — 매트·이불 위)
+const EXH={
+ basic:{name:'기본',min:10,list:[
+  {id:'h_push',name:'팔굽혀펴기',q:'팔굽혀펴기 올바른 자세',reps:'최대 횟수 −2회',sets:2,how:'손은 어깨너비보다 조금 넓게, 몸은 머리~발뒤꿈치 일직선. 가슴이 바닥 가까이 갈 때까지.'},
+  {id:'h_split',name:'불가리안 스플릿 스쿼트',q:'불가리안 스플릿 스쿼트 맨몸',reps:'좌우 각 10회',sets:2,how:'뒷발을 의자·침대에 올리고 앞다리로 앉았다 일어나기. 상체는 세우고 앞무릎은 발끝 방향.'},
+  {id:'h_bridge',name:'글루트 브릿지',q:'글루트 브릿지 자세',reps:'15회',sets:2,how:'누워서 무릎 세우고 엉덩이를 조이며 들어 2초 멈춤. 허리를 젖히지 말고 엉덩이 힘으로.'},
+  {id:'h_bird',name:'버드독',q:'버드독 운동 자세',reps:'좌우 각 8회',sets:2,how:'네발 자세에서 반대쪽 팔·다리를 뻗어 2초 멈춤. 허리가 처지거나 골반이 돌지 않게.'},
+  {id:'h_plank',name:'플랭크',q:'플랭크 올바른 자세',reps:'30초',sets:2,how:'팔꿈치·발끝으로 몸을 일직선. 엉덩이 들리거나 처지지 않게 배에 힘.'},
+ ]},
+ light:{name:'가볍게',min:8,list:[
+  {id:'h_ipush',name:'벽·식탁 짚고 팔굽혀펴기',q:'인클라인 푸시업 자세',reps:'12회',sets:2,how:'식탁·싱크대를 짚고 비스듬히. 몸 일직선 유지.'},
+  {id:'h_sq',name:'맨몸 스쿼트',q:'맨몸 스쿼트 올바른 자세',reps:'15회',sets:2,how:'팔 앞으로 뻗고 엉덩이 뒤로 빼며 앉기. 의자에 살짝 닿았다 일어나도 OK.'},
+  {id:'h_bridge',name:'글루트 브릿지',q:'글루트 브릿지 자세',reps:'12회',sets:2,how:'천천히, 엉덩이 힘으로만.'},
+  {id:'h_dead',name:'데드버그',q:'데드버그 운동 자세',reps:'좌우 각 6회',sets:2,how:'누워서 팔은 천장, 무릎 90도. 허리를 바닥에 붙인 채 반대쪽 팔·다리를 천천히 내렸다 올리기.'},
+ ]},
+ rec:{name:'회복',min:8,list:[
+  {id:'h_ktc',name:'누워서 무릎 가슴으로 당기기',q:'누워서 무릎 당기기 허리 스트레칭',reps:'20초 × 2',sets:1,how:'누워서 두 무릎을 안고 가슴 쪽으로 살살. 허리가 펴지는 느낌.'},
+  {id:'h_tilt',name:'누워서 골반 기울이기',q:'누워서 골반 기울이기 운동',reps:'10회',sets:1,how:'무릎 세우고 누워 배에 힘 줘 허리를 바닥에 눌렀다 풀기.'},
+  {id:'h_cc',name:'고양이-낙타',q:'고양이 낙타 자세 스트레칭',reps:'8회',sets:1,how:'네발 자세에서 등을 둥글게 말았다 폈다. 범위는 아프지 않게.'},
+  {id:'h_child',name:'아기 자세',q:'아기자세 차일드포즈 스트레칭',reps:'30초',sets:1,how:'무릎 꿇고 엉덩이를 뒤꿈치 쪽으로, 팔은 앞으로 쭉. 숨 천천히.'},
+  {id:'h_br',name:'글루트 브릿지 (작게)',q:'글루트 브릿지 자세',reps:'8회',sets:1,how:'통증 없을 때만, 낮게.'},
+  {id:'walk',name:'가볍게 걷기',q:'허리 통증 걷기 운동',reps:'3~5분',sets:1,how:'집 근처 편하게.'},
+ ]},
+};
+const exPl=()=>S.exPlace==='home'?'home':'factory';
+const exSet=()=>exPl()==='home'?EXH:EX;
+const woOk=(wo,lv)=>wo&&wo.lv===lv&&(wo.pl||'factory')===exPl();
 const ytUrl=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
 const STRQ={catcow:'서서 하는 고양이 낙타 스트레칭',tilt:'벽 골반 기울이기 운동',ext:'서서 허리 젖히기 맥켄지',ham:'서서 햄스트링 스트레칭',rot:'서서 흉추 회전 스트레칭',hip:'서서 고관절 굴곡근 스트레칭',chest:'문틀 가슴 스트레칭',scap:'날개뼈 모으기 운동',chin:'턱 당기기 운동 거북목',neck:'목 옆 스트레칭 승모근',wflex:'손목 굴곡근 스트레칭',wext:'손목 신전근 스트레칭 테니스엘보'};
 
@@ -455,7 +482,7 @@ function condButtons(k){
 }
 function renderEx(){
   const k=today(),d=getDay(k),au=autoLevel(d);
-  const lv=d.lvOverride||au.lv,R=EX[lv],wo=d.wo&&d.wo.lv===lv?d.wo:{lv,sets:{}};
+  const lv=d.lvOverride||au.lv,R=exSet()[lv],wo=woOk(d.wo,lv)?d.wo:{lv,sets:{}};
   let tot=0,dn=0;
   const items=R.list.map(e=>{
     const arr=wo.sets[e.id]||[];tot+=e.sets;
@@ -463,6 +490,7 @@ function renderEx(){
     return `<div class="ex"><div class="row"><h3>${esc(e.name)}</h3><span class="sp"></span><b>${esc(e.reps)}</b></div><div class="mut">${esc(e.how)}</div><div class="sets">${chips}${e.q?`<a class="yt" href="${ytUrl(e.q)}" target="_blank" rel="noopener">▶ 영상</a>`:''}</div></div>`;
   }).join('');
   $('#exBody').innerHTML=`
+  <div class="card"><div class="grid g2">${[['factory','🏭 공장 (기구)'],['home','🏠 집 (맨몸)']].map(([x,t])=>`<button class="${exPl()===x?'sel':''}" data-a="exPl" data-v="${x}">${t}</button>`).join('')}</div></div>
   <div class="card"><h2>오늘 컨디션</h2>${condButtons(k)}</div>
   <div class="card"><div class="row"><h2 style="margin:0">오늘 루틴: ${R.name}</h2><span class="sp"></span><span class="mut">약 ${R.min}분</span></div>
    <div class="mut" style="margin:4px 0 8px">${d.lvOverride?'직접 고름':esc(au.why)}</div>
@@ -793,8 +821,9 @@ document.addEventListener('click',e=>{
    case 'fat':{const d=day(k);d.fatigue=d.fatigue===+v?null:+v;save();renderPage();break;}
    case 'pain':{const d=day(k);d.pain=d.pain===+v?null:+v;save();renderPage();break;}
    case 'lv':{const d=day(today());d.lvOverride=v||null;save();renderEx();break;}
-   case 'set':{const d=day(today()),lv=d.lvOverride||autoLevel(d).lv;if(!d.wo||d.wo.lv!==lv)d.wo={lv,sets:{}};const ar=d.wo.sets[b.dataset.id]||(d.wo.sets[b.dataset.id]=[]);ar[+b.dataset.n]=!ar[+b.dataset.n];save();renderEx();break;}
-   case 'woDone':{const d=day(today()),lv=d.lvOverride||autoLevel(d).lv;if(!d.wo||d.wo.lv!==lv)d.wo={lv,sets:{}};d.wo.doneAt=d.wo.doneAt?null:Date.now();save();renderEx();break;}
+   case 'exPl':S.exPlace=v;save();renderEx();break;
+   case 'set':{const d=day(today()),lv=d.lvOverride||autoLevel(d).lv;if(!woOk(d.wo,lv))d.wo={lv,pl:exPl(),sets:{}};const ar=d.wo.sets[b.dataset.id]||(d.wo.sets[b.dataset.id]=[]);ar[+b.dataset.n]=!ar[+b.dataset.n];save();renderEx();break;}
+   case 'woDone':{const d=day(today()),lv=d.lvOverride||autoLevel(d).lv;if(!woOk(d.wo,lv))d.wo={lv,pl:exPl(),sets:{}};d.wo.doneAt=d.wo.doneAt?null:Date.now();save();renderEx();break;}
    case 'recDay':{const n=addDays(recK||today(),+v);recK=n>today()?today():n;renderRec();break;}
    case 'cnt':{const d=day(k);d[b.dataset.f]=Math.max(0,(d[b.dataset.f]||0)+ +v);save();renderRec();break;}
    case 'usualSleep':{const d=day(k);d.bed='00:30';d.wake='08:00';save();renderRec();break;}
