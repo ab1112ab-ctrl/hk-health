@@ -88,6 +88,8 @@ small{color:var(--mut)}
 .fitem .n{flex:1}
 textarea,input.tx{font:inherit;font-size:15px;background:#0f172a;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;width:100%}
 .rec b{color:#86efac}.nrec b{color:#fca5a5}
+.foldh{display:flex;width:100%;background:none;border:0;padding:2px 0;font-size:17px;font-weight:700;color:var(--tx);text-align:left}
+details.fold{padding:14px}details.fold>summary{font-size:17px;font-weight:700;cursor:pointer;list-style:none}details.fold>summary::after{content:' ▼';color:var(--mut,#94a3b8);font-size:13px}details.fold[open]>summary::after{content:' ▲'}
 </style>
 </head>
 <body>
@@ -114,9 +116,9 @@ textarea,input.tx{font:inherit;font-size:15px;background:#0f172a;color:var(--tx)
     <div class="row" style="margin-top:10px"><span class="mut" id="tmToday"></span><span class="sp"></span><button class="sm" data-a="breakNow" id="tmBreakNow">지금 쉬기</button></div>
   </div>
 
-  <div class="card">
-    <h2>⚙ 설정</h2>
-    <div class="row"><span>휴식 간격</span><span class="sp"></span><input type="number" min="10" max="180" id="setInt"> 분</div>
+  <details class="card fold">
+    <summary>⚙ 설정 · 알림 시험 · 백업</summary>
+    <div class="row" style="margin-top:10px"><span>휴식 간격</span><span class="sp"></span><input type="number" min="10" max="180" id="setInt"> 분</div>
     <div class="row" style="margin-top:8px"><span>휴식 시간</span><span class="sp"></span><input type="number" min="1" max="10" id="setBrk"> 분</div>
     <div class="row" style="margin-top:8px"><span>안 누르면 '무시'로 기록</span><span class="sp"></span><input type="number" min="1" max="30" id="setIgn"> 분 뒤</div>
     <div class="grid g3" style="margin-top:12px">
@@ -133,11 +135,11 @@ textarea,input.tx{font:inherit;font-size:15px;background:#0f172a;color:var(--tx)
       <button class="sm" data-a="import" id="btnImp">⬆ 백업 불러오기</button>
       <input type="file" id="impFile" accept=".json,application/json" hidden>
     </div>
-  </div>
+  </details>
 
-  <div class="card warnbox">
-    <h2>⚠ 꼭 알아두세요 (한계)</h2>
-    <div id="stLines" class="mut" style="margin-bottom:8px"></div>
+  <details class="card fold warnbox">
+    <summary>⚠ 알림이 안 올 때 (한계)</summary>
+    <div id="stLines" class="mut" style="margin:8px 0"></div>
     <div style="font-size:15px">
       • 화면이 꺼지거나 다른 앱을 보면 <b>크롬이 이 페이지를 멈출 수 있어요.</b> 그동안엔 50분이 지나도 진동·알림이 <b>안 올 수 있어요.</b><br>
       • 시간은 '시작 시각' 기준으로 계산해서, 다시 열면 근무 시간은 정확히 맞춰져요. 못 받은 휴식은 '무시하고 일함'으로 기록돼요.<br>
@@ -146,7 +148,7 @@ textarea,input.tx{font:inherit;font-size:15px;background:#0f172a;color:var(--tx)
       • 소리 없이 진동만: 폰 설정 → 애플리케이션 → Chrome → 알림 → 이 사이트 → '소리' 끄고 '진동' 켜기.<br>
       • 기록은 이 폰 크롬에만 저장돼요. 크롬 데이터 삭제하면 사라지니 가끔 '⬇ 백업'.
     </div>
-  </div>
+  </details>
 </section>
 
 <!-- ───── 식단 ───── -->
@@ -614,9 +616,9 @@ function protSuggest(rem){
 function foodAdvice(k){
   const T=targets(),s=foodSum(k),d=getDay(k),h=new Date().getHours(),L=[];
   const has=m=>(d.food||[]).some(x=>x.m===m);
-  if(!s.n&&!(d.energy))return [['ℹ️','아직 기록 없음 — 아래에서 먹은 걸 눌러 넣어요.']];
+  if(!s.n&&!(d.energy))return [['ℹ️','아직 기록 없음 — 아래 📷에 사진이나 메모로 넣어요.']];
   const remP=T.p-s.p,remK=T.kcal-s.k,remC=T.c-s.c;
-  if(remP>50&&!has('저녁'))L.push(['🥩',`<b>단백질 ${Math.round(remP)}g 더</b> 필요 → 저녁 배달로 45g쯤(아래 👍 메뉴) + ${protSuggest(remP-45)}`]);
+  if(remP>50&&!has('저녁'))L.push(['🥩',`<b>단백질 ${Math.round(remP)}g 더</b> 필요 → 저녁 배달로 45g쯤(메뉴판 캡쳐 넣으면 골라줘요) +${protSuggest(remP-45)}`]);
   else if(remP>8)L.push(['🥩',`<b>단백질 ${Math.round(remP)}g 더</b> 먹어야 해요 → ${protSuggest(remP)}`]);
   else L.push(['✅',`단백질 목표 채움 (${Math.round(s.p)}g / ${T.p}g)`]);
   if(s.c>=T.c)L.push(['❌',`<b>탄수화물 그만</b> — ${Math.round(s.c)}g으로 목표(${T.c}g) 넘음. 밥·빵·면·떡·단 음료 X`]);
@@ -637,50 +639,42 @@ function dinnerRecs(k){
   }).sort((a,b)=>b.sc-a.sc);
   return {good:L.slice(0,3),bad:L.slice(-3).reverse(),remK,remC};
 }
-let fMeal=null,fCat='배달';
+let fMeal=null,fCat='점심·빵',fOpen={};
 function bar(lbl,v,t,unit,over){const pct=Math.min(100,100*v/t);return `<div class="fb"><div class="row"><span>${lbl}</span><span class="sp"></span><b>${Math.round(v)}</b>/${t}${unit}</div><div class="prog"><i style="width:${pct}%;background:${v>t*1.05?(over||'#ef4444'):'#38bdf8'}"></i></div></div>`;}
 function renderFood(){
   const k=today(),d=getDay(k),T=targets(),s=foodSum(k),F=fset();
   const meal=fMeal||mealNow();
-  const R=dinnerRecs(k);
   const list=(fCat==='내 음식'?F.my:FOODS[fCat])||[];
   const items=MEALS.map(m=>{
     const L=(d.food||[]).map((x,i)=>({...x,i})).filter(x=>x.m===m);
     if(!L.length)return '';
     return `<div class="mut" style="margin-top:8px">${m}</div>`+L.map(x=>`<div class="fitem"><span class="n">${esc(x.n)}${x.src?' 🤖':''}<br><small>${Math.round(x.k*(x.q||1))}kcal · 단 ${Math.round(x.p*(x.q||1))} · 탄 ${Math.round(x.c*(x.q||1))} · 지 ${Math.round(x.f*(x.q||1))}</small></span><button class="sm" data-a="fq" data-i="${x.i}">×${x.q||1}</button><button class="sm" data-a="fdel" data-i="${x.i}">✕</button></div>`).join('');
   }).join('')+(d.energy?`<div class="fitem"><span class="n">⚡ 에너지드링크 ${d.energy}캔 <small>(기록 탭 숫자)</small></span></div>`:'');
+  const more=(id,title,body)=>`<div class="card fold"><button class="foldh" data-a="fmore" data-v="${id}">${title}<span class="sp"></span>${fOpen[id]?'▲':'▼'}</button>${fOpen[id]?'<div style="margin-top:8px">'+body+'</div>':''}</div>`;
   $('#foodBody').innerHTML=`
-  <div class="card"><h2>🍚 오늘 먹은 양 <small>(목표: ${({keep:'유지',cut:'감량',bulk:'증량'})[F.goal]} · ${T.w}kg 기준)</small></h2>
-   ${bar('칼로리',s.k,T.kcal,'kcal')}${bar('단백질',s.p,T.p,'g','#22c55e')}${bar('탄수화물',s.c,T.c,'g')}${bar('지방',s.f,T.f,'g')}</div>
-  <div class="card adv"><h2>👉 지금 할 일</h2>${foodAdvice(k).map(([i,t])=>`<div>${i} ${t}</div>`).join('')}</div>
-  <div class="card"><h2>🛵 ${(d.food||[]).some(x=>x.m==='저녁')?'다음에 시킬 때':'오늘 저녁 주문'} 추천</h2>
-   <div class="mut">남은 칼로리 ${Math.round(R.remK)} · 남은 탄수 ${Math.round(R.remC)}g 기준</div>
-   ${R.good.map(x=>`<div class="rec" style="margin-top:6px">👍 <b>${esc(x.n)}</b> <small>${x.kc}kcal · 단 ${x.p} · 탄 ${x.c}</small></div>`).join('')}
-   ${R.bad.map(x=>`<div class="nrec" style="margin-top:6px">👎 <b>${esc(x.n)}</b> <small>${x.kc}kcal · 단 ${x.p} · 탄 ${x.c}</small></div>`).join('')}
-   <div class="mut" style="margin-top:8px">팁: 공기밥 반 남기면 −150kcal·탄수 −33g. 메뉴 캡쳐를 Claude에게 보내면 그 가게 메뉴로 골라줘요.</div></div>
+  <div class="card"><h2>🍚 오늘 먹은 양 <small>(${({keep:'유지',cut:'감량',bulk:'증량'})[F.goal]} · ${T.w}kg)</small></h2>
+   ${bar('칼로리',s.k,T.kcal,'kcal')}${bar('단백질',s.p,T.p,'g','#22c55e')}${bar('탄수화물',s.c,T.c,'g')}${bar('지방',s.f,T.f,'g')}
+   <div class="adv" style="margin-top:10px">${foodAdvice(k).map(([i,t])=>`<div>${i} ${t}</div>`).join('')}</div></div>
   ${photoCard(meal)}
-  <div class="card"><h2>➕ 먹은 것 넣기 <small>(버튼)</small></h2>
-   <div class="grid g5" style="grid-template-columns:repeat(4,1fr)">${MEALS.map(m=>`<button class="sm ${m===meal?'sel':''}" data-a="fmeal" data-v="${m}">${m}</button>`).join('')}</div>
-   <div class="chips" style="margin-top:8px">${[...Object.keys(FOODS),'내 음식'].map(c=>`<button class="sm ${c===fCat?'sel':''}" data-a="fcat" data-v="${c}">${c}</button>`).join('')}</div>
-   <div class="fgrid">${list.map((x,i)=>`<button data-a="fadd" data-i="${i}">${esc(x[0])}<small>${x[1]}kcal · 단${x[2]} · 탄${x[3]}</small></button>`).join('')||'<span class="mut">아래 \'직접 넣기\'에서 \'내 음식 저장\'하면 여기 생겨요</span>'}</div>
-   ${fCat==='내 음식'&&F.my.length?`<div class="row" style="margin-top:6px">${F.my.map((x,i)=>`<button class="sm" data-a="fmydel" data-i="${i}">✕ ${esc(x[0])}</button>`).join('')}</div>`:''}
-   <div class="mut" style="margin-top:6px">${meal}에 들어가요 · 넣은 뒤 ×1 버튼으로 양(½·1½·2) 바꾸기</div></div>
   <div class="card"><h2>📋 오늘 기록 (${s.n}개)</h2>${items||'<span class="mut">아직 없음</span>'}</div>
-  <div class="card"><h2>🤖 Claude 코드 붙여넣기</h2>
-   <div class="mut">주문 캡쳐·음식 사진을 Claude에게 보내면 'HK식단 {…}' 코드를 줘요 → 통째로 복사해서 여기 붙여넣기.</div>
-   <textarea id="fImp" rows="3" placeholder="HK식단 {...}"></textarea>
-   <div class="row" style="margin-top:6px"><button class="sm go" data-a="fimp">넣기</button><span class="sp"></span><button class="sm" data-a="fcopy">📤 오늘 요약 복사 (Claude에게 보내기용)</button></div></div>
-  <div class="card"><h2>✍ 직접 넣기</h2>
+  ${more('btn','➕ 버튼으로 빨리 넣기',`
+   <div class="chips">${[...Object.keys(FOODS),'내 음식'].map(c=>`<button class="sm ${c===fCat?'sel':''}" data-a="fcat" data-v="${c}">${c}</button>`).join('')}</div>
+   <div class="fgrid">${list.map((x,i)=>`<button data-a="fadd" data-i="${i}">${esc(x[0])}<small>${x[1]}kcal · 단${x[2]} · 탄${x[3]}</small></button>`).join('')||'<span class="mut">\'직접 넣기\'에서 \'내 음식 저장\'하면 여기 생겨요</span>'}</div>
+   ${fCat==='내 음식'&&F.my.length?`<div class="row" style="margin-top:6px">${F.my.map((x,i)=>`<button class="sm" data-a="fmydel" data-i="${i}">✕ ${esc(x[0])}</button>`).join('')}</div>`:''}
+   <div class="mut" style="margin-top:6px">위에서 고른 '${meal}'에 들어가요 · 넣은 뒤 ×1 버튼으로 양 바꾸기</div>`)}
+  ${more('set','⚙ 직접 넣기 · 목표 · 열쇠',`
+   <h3>✍ 직접 넣기 <small class="mut">(숫자 알 때)</small></h3>
    <input class="tx" id="fN" placeholder="음식 이름 (예: 하이뮨 프로틴 1병)">
    <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:6px"><input class="tx" id="fK" type="number" inputmode="numeric" placeholder="kcal"><input class="tx" id="fP" type="number" inputmode="decimal" placeholder="단백질"><input class="tx" id="fC" type="number" inputmode="decimal" placeholder="탄수"><input class="tx" id="fF" type="number" inputmode="decimal" placeholder="지방"></div>
    <div class="row" style="margin-top:6px"><button class="sm go" data-a="fcustom" data-v="0">넣기</button><button class="sm" data-a="fcustom" data-v="1">넣기 + 내 음식 저장</button></div>
-   <div class="mut" style="margin-top:4px">단백질음료·빵은 포장지 숫자를 넣어 '내 음식 저장'하면 다음부터 한 번에 눌러요.</div></div>
-  <div class="card"><h2>🎯 목표</h2>
+   <div class="mut" style="margin-top:4px">'내 음식 저장'하면 ➕ 버튼에 생겨요.</div>
+   <h3 style="margin-top:16px">🎯 목표</h3>
    <div class="grid g3">${[['keep','유지'],['cut','감량 −400'],['bulk','증량 +300']].map(([v,n])=>`<button class="sm ${F.goal===v?'sel':''}" data-a="fgoal" data-v="${v}">${n}</button>`).join('')}</div>
-   <div class="mut" style="margin-top:6px">하루 ${T.kcal}kcal = 키·나이·체중 기초대사량 × 1.6(하루 12시간 서서 하는 일). 단백질은 체중 1kg당 ${F.pkg}g(근력운동하는 사람 권장 1.4~2.0g 안). 체중은 기록 탭 최근 값을 써요. 음식 숫자는 대략값이에요.</div></div>${keyCard()}`;
+   <div class="mut" style="margin-top:6px">하루 ${T.kcal}kcal · 단백질 ${T.p}g (체중 1kg당 ${F.pkg}g). 체중은 기록 탭 최근 값. 음식 숫자는 대략값.</div>
+   ${gkey()?'<h3 style="margin-top:16px">🔑 제미나이 열쇠</h3>'+keyCard():''}`)}`;
 }
 /* ───── 사진 자동 계산 (제미나이, 열쇠는 이 폰에만) ───── */
-const GM_ORDER=['gemini-3.5-flash','gemini-flash-latest','gemini-2.5-flash','gemini-flash-lite-latest'];
+const GM_ORDER=['gemini-3.5-flash','gemini-flash-latest','gemini-3.5-flash-lite','gemini-flash-lite-latest'];
 const gkey=()=>{try{return localStorage.getItem('hk_gkey')||'';}catch(e){return '';}};
 let fPh={mode:'eat',imgs:[],busy:false,res:null,err:'',memo:''};
 const r1=v=>Math.round((+v||0)*10)/10;
@@ -689,13 +683,19 @@ function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(f
   im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('사진을 못 읽었어요'));};im.src=u;});}
 async function gemini(prompt,imgs){
   const body={contents:[{role:'user',parts:[...imgs.map(d=>({inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}})),{text:prompt}]}],
-    generationConfig:{responseMimeType:'application/json',temperature:0.2}};
+    generationConfig:{responseMimeType:'application/json',temperature:0.2,thinkingConfig:{thinkingLevel:'low'}}}; // 12/11: 생각을 짧게 → 메뉴판 110초 → 3초
   let last=null;
   for(const m of GM_ORDER){
     let r,j;
-    try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':gkey()},body:JSON.stringify(body)});j=await r.json();}
-    catch(e){throw new Error('인터넷 연결을 확인해 주세요');}
-    if(!r.ok){last=new Error((j.error&&j.error.message)||('HTTP '+r.status));if([404,429,500,503].includes(r.status))continue;
+    for(let t=0;t<2;t++){
+      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);
+      try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':gkey()},body:JSON.stringify(body)});j=await r.json();}
+      catch(e){clearTimeout(to);if(e.name==='AbortError'){r={ok:false,status:504};j={error:{message:'60초 넘게 답이 없어요'}};break;}throw new Error('인터넷 연결을 확인해 주세요');}
+      clearTimeout(to);
+      if(r.status===400&&/thinking/i.test((j.error&&j.error.message)||'')&&body.generationConfig.thinkingConfig){delete body.generationConfig.thinkingConfig;continue;} // 옛 모델은 이 설정 모름 → 빼고 다시
+      break;
+    }
+    if(!r.ok){last=new Error((j.error&&j.error.message)||('HTTP '+r.status));if([404,429,500,503,504].includes(r.status))continue;
       if(r.status===400&&/API key/i.test(last.message))throw new Error('열쇠가 틀렸어요 — 🔑 칸 다시 확인');throw last;}
     const t=(((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(p=>p.text||'').join('');
     try{return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));}catch(e){last=new Error('답을 못 읽었어요');}
@@ -715,14 +715,29 @@ function promptMenu(memo,sum){return `사진은 배달앱(쿠팡이츠 등) 가�
 ${sum}
 사용자 메모: ${memo||'없음'}
 JSON만 답해: {"good":[{"n":"메뉴","k":숫자,"p":숫자,"c":숫자,"f":숫자,"why":"짧게"}],"bad":[{"n":"메뉴","k":숫자,"p":숫자,"c":숫자,"f":숫자,"why":"짧게"}],"tip":"한 줄"}`;}
+// 12/11: '먹은 것'·'메뉴 고르기'를 하나로 — 제미나이가 사진 보고 알아서 구분
+function promptAuto(memo,sum){return `먼저 사진(없으면 메모)이 어떤 건지 판단해.
+(A) 사용자가 먹은(먹을) 음식 사진, 포장지 영양성분표, 이미 주문·결제한 주문내역, 또는 메모에 먹은 음식을 적은 것 → "type":"eat"
+(B) 배달앱(쿠팡이츠 등) 가게 메뉴판·메뉴 목록 화면처럼 아직 고르기 전인 여러 메뉴 → "type":"menu"
+
+(A)일 때 규칙:
+${promptEat(memo).split('\n').slice(1,5).join('\n')}
+(B)일 때 규칙:
+${promptMenu(memo,sum).split('\n').slice(0,3).join('\n')}
+${sum}
+사용자 메모: ${memo||'없음'}
+JSON만 답해.
+(A)면: {"type":"eat","items":[{"n":"음식 이름(양)","k":숫자,"p":숫자,"c":숫자,"f":숫자}],"note":"무엇을 보고 어떻게 추정했는지 한 줄"}
+(B)면: {"type":"menu","good":[{"n":"메뉴","k":숫자,"p":숫자,"c":숫자,"f":숫자,"why":"짧게"}],"bad":[{"n":"메뉴","k":숫자,"p":숫자,"c":숫자,"f":숫자,"why":"짧게"}],"tip":"한 줄"}`;}
 async function runPhoto(){
   fPh.memo=($('#phMemo')||{}).value||'';
-  if(!gkey()){fPh.err='먼저 맨 아래 🔑 제미나이 열쇠를 넣어 주세요';renderFood();return;}
-  if(!fPh.imgs.length&&!(fPh.mode==='eat'&&fPh.memo.trim())){fPh.err='사진을 고르거나, 메모에 먹은 걸 적어 주세요';renderFood();return;}
+  if(!gkey()){fPh.err='먼저 아래 🔑 열쇠를 넣어 주세요';renderFood();return;}
+  if(!fPh.imgs.length&&!fPh.memo.trim()){fPh.err='사진을 고르거나, 메모에 먹은 걸 적어 주세요';renderFood();return;}
   fPh.busy=true;fPh.err='';fPh.res=null;renderFood();
   try{
-    const r=await gemini(fPh.mode==='eat'?promptEat(fPh.memo):promptMenu(fPh.memo,foodSummaryText(today())),fPh.imgs);
+    const r=await gemini(promptAuto(fPh.memo,foodSummaryText(today())),fPh.imgs);
     const fix=x=>({n:String(x.n||'음식').slice(0,40),k:Math.round(+x.k||0),p:r1(x.p),c:r1(x.c),f:r1(x.f),why:String(x.why||''),on:true});
+    fPh.mode=r.type==='menu'||(!r.items&&r.good)?'menu':'eat';
     if(fPh.mode==='eat'){r.items=(r.items||[]).map(fix);if(!r.items.length)throw new Error('음식을 못 찾았어요');}
     else{r.good=(r.good||[]).map(fix);r.bad=(r.bad||[]).map(fix);}
     fPh.res=r;
@@ -743,21 +758,21 @@ function photoCard(meal){
      ${R.bad.map(x=>`<div class="fitem nrec"><span class="n">👎 <b>${esc(x.n)}</b> <small>${x.k}kcal · 단 ${x.p} · 탄 ${x.c}</small><br><small>${esc(x.why)}</small></span></div>`).join('')}
      ${R.tip?`<div class="mut" style="margin-top:6px">💡 ${esc(R.tip)}</div>`:''}</div>`;
   }
-  return `<div class="card"><h2>📷 사진으로 넣기 <small>(자동 계산)</small></h2>
-   <div class="grid g2"><button class="sm ${P.mode==='eat'?'sel':''}" data-a="phMode" data-v="eat">🍽 먹은 것 기록</button><button class="sm ${P.mode==='menu'?'sel':''}" data-a="phMode" data-v="menu">🛵 메뉴 고르기</button></div>
-   <div class="mut" style="margin:6px 0">${P.mode==='eat'?'음식 사진·포장지 영양성분표·주문내역 캡쳐 (여러 장 OK)':'쿠팡이츠 가게 메뉴 캡쳐 → 오늘 먹은 것 보고 골라줘요'}</div>
+  return `<div class="card"><h2>📷 먹은 것 넣기</h2>
+   <div class="grid" style="grid-template-columns:repeat(4,1fr)">${MEALS.map(m=>`<button class="sm ${m===meal?'sel':''}" data-a="fmeal" data-v="${m}">${m}</button>`).join('')}</div>
+   <div class="mut" style="margin:6px 0">음식 사진·포장지·주문내역 → 계산해서 기록<br>배달앱 <b>메뉴판</b> 캡쳐 → 👍 먹을 것 / 👎 피할 것 골라줘요</div>
+   ${gkey()?'':'<div class="card badbox" style="margin:8px 0"><b>🔑 처음 한 번: 제미나이 열쇠 넣기</b>'+keyCard()+'</div>'}
    <label style="display:block"><span class="big" style="display:block;text-align:center;background:#334155;border-radius:12px">📷 사진 찍기 / 고르기${P.imgs.length?' ('+P.imgs.length+'장)':''}</span><input type="file" id="phFile" accept="image/*" multiple hidden></label>
    ${P.imgs.length?`<div class="row" style="margin-top:8px">${P.imgs.map(d=>`<img src="${d}" style="width:64px;height:64px;object-fit:cover;border-radius:8px">`).join('')}<button class="sm" data-a="phClear">✕ 사진 지우기</button></div>`:''}
-   <input class="tx" id="phMemo" style="margin-top:8px" placeholder="메모(선택): 밥 반만 먹음, 2인분 중 1인분 등" value="${esc(P.memo)}">
-   <button class="big ${P.busy?'':'go'}" data-a="phRun" ${P.busy?'disabled':''}>${P.busy?'⏳ 분석 중… (10~30초)':'🔍 분석하기'}</button>
+   <input class="tx" id="phMemo" style="margin-top:8px" placeholder="메모: 사진 없이 '제육 정식, 밥 반' 처럼 적어도 돼요" value="${esc(P.memo)}">
+   <button class="big ${P.busy?'':'go'}" data-a="phRun" ${P.busy?'disabled':''}>${P.busy?'⏳ 분석 중… (보통 5~15초)':'🔍 분석하기'}</button>
    ${P.err?`<div style="color:#fca5a5;margin-top:6px">${esc(P.err)}</div>`:''}${out}</div>`;
 }
 function keyCard(){
   const k=gkey();
-  return `<div class="card"><h2>🔑 제미나이 열쇠 <small>(사진 자동 계산용)</small></h2>
-   <div>${k?'✅ 넣어 둠 (…'+esc(k.slice(-4))+')':'❌ 아직 없음'}</div>
+  return `<div>${k?'✅ 넣어 둠 (…'+esc(k.slice(-4))+')':'❌ 아직 없음'}</div>
    <div class="row" style="margin-top:6px"><input class="tx" id="gkIn" type="password" autocomplete="off" placeholder="AIza… 붙여넣기" style="flex:1;width:auto"><button class="sm go" data-a="gkSave">저장</button>${k?'<button class="sm" data-a="gkDel">지우기</button>':''}</div>
-   <div class="mut" style="margin-top:6px">무료예요. 폰 크롬에서 aistudio.google.com 열기 → 구글 로그인 → 'Get API key' → 'Create API key' → 복사해서 여기 붙여넣기.<br>열쇠는 이 폰에만 저장(백업 파일에도 안 들어감). 사진은 구글 제미나이로 보내져 계산돼요. 숫자는 대략값이에요.</div></div>`;
+   <div class="mut" style="margin-top:6px">무료예요. 폰 크롬에서 aistudio.google.com 열기 → 구글 로그인 → 'Get API key' → 'Create API key' → 복사해서 여기 붙여넣기.<br>열쇠는 이 폰에만 저장(백업 파일에도 안 들어감). 사진은 구글 제미나이로 보내져 계산돼요. 숫자는 대략값이에요.</div>`;
 }
 
 function foodSummaryText(k){
@@ -831,6 +846,7 @@ document.addEventListener('click',e=>{
    case 'sessDel':{const i=+b.dataset.i;if(armDel===i){S.sessions.splice(i,1);armDel=null;save();}else armDel=i;renderRec();break;}
    case 'dashN':dashN=+v;renderDash();break;
    case 'fmeal':fMeal=v;fPh.memo=($('#phMemo')||{}).value||'';renderFood();break;
+   case 'fmore':fPh.memo=($('#phMemo')||{}).value||'';fOpen[v]=!fOpen[v];renderFood();break;
    case 'phMode':fPh.memo=($('#phMemo')||{}).value||'';fPh.mode=v;fPh.res=null;fPh.err='';renderFood();break;
    case 'phClear':fPh.imgs=[];fPh.res=null;fPh.err='';renderFood();break;
    case 'phRun':if(!fPh.busy)runPhoto();break;
