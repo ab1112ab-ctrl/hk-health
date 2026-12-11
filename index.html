@@ -52,6 +52,7 @@ button.sm{padding:7px 10px;font-size:14px;border-radius:9px}
 .ex h3{margin:0;font-size:18px}
 .sets{display:flex;gap:6px;margin-top:8px}
 .sets button{min-width:62px}
+a.yt{display:inline-flex;align-items:center;margin-left:auto;padding:8px 12px;border-radius:10px;background:#7f1d1d;color:#fecaca;text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
 .done{background:var(--ac)!important;color:#052e16!important;font-weight:800}
 .cntr{display:flex;align-items:center;gap:10px}
 .cntr b{font-size:30px;min-width:44px;text-align:center}
@@ -221,31 +222,34 @@ const byId=id=>STR.find(s=>s.id===id);
 
 /* ───────── 운동 루틴 (10분 이내) ───────── */
 const EX={
- basic:{name:'기본',min:9,list:[
-  {id:'birddog',name:'버드독',reps:'좌우 각 8회',sets:2,how:'네발 자세(박스·매트 깔기)에서 반대쪽 팔·다리를 뻗어 2초 멈춤. 허리가 처지거나 골반이 돌지 않게.'},
-  {id:'deadbug',name:'데드버그',reps:'좌우 각 8회',sets:2,how:'누워서 팔은 천장, 무릎 90도. 허리를 바닥에 붙인 채 반대쪽 팔·다리를 천천히 내렸다 올리기.'},
-  {id:'plank',name:'플랭크',reps:'30초',sets:2,how:'팔꿈치·발끝으로 몸을 일직선. 엉덩이가 들리거나 처지지 않게 배에 힘.'},
-  {id:'pullup',name:'턱걸이',reps:'최대 횟수 −2회',sets:2,how:'어깨를 먼저 끌어내리고 당기기. 반동 없이, 여유 2개 남기고 멈춤. 1개도 힘들면 네거티브로.'},
-  {id:'row',name:'아령 원암 로우',reps:'좌우 각 10회',sets:2,how:'작업대에 한 손·한 무릎 짚고 등은 평평하게. 팔꿈치를 허리 쪽으로 당기기.'},
-  {id:'press',name:'아령 숄더 프레스',reps:'10회',sets:2,how:'서서 배·엉덩이에 힘. 허리 젖히지 말고 머리 위로 밀기.'},
+ // 12/11: 바닥에 눕거나 엎드리는 동작 뺌 — 파워타워(턱걸이·딥스·푸시업 손잡이)+아령+맨몸, 서서 하는 것 위주
+ basic:{name:'기본',min:10,list:[
+  {id:'pullup',name:'턱걸이',q:'턱걸이 올바른 자세',reps:'최대 횟수 −2회',sets:2,how:'위 손잡이. 어깨를 먼저 끌어내리고 당기기. 반동 없이, 여유 2개 남기고 멈춤. 1개도 힘들면 네거티브로.'},
+  {id:'dip',name:'딥스',q:'딥스 자세 어깨 안 아프게',reps:'최대 횟수 −2회',sets:2,how:'가운데 딥스 손잡이. 몸을 살짝 앞으로 숙이고 팔꿈치 90도까지만 내려가기. 어깨 앞이 찌릿하면 팔굽혀펴기로 바꾸기.'},
+  {id:'goblet',name:'아령 고블릿 스쿼트',q:'덤벨 고블릿 스쿼트 자세',reps:'12회',sets:2,how:'아령 한 개를 가슴 앞에 세로로 안고, 가슴 펴고 엉덩이를 뒤로 빼며 앉기. 무릎은 발끝 방향, 허리 말리지 않게.'},
+  {id:'row',name:'아령 원암 로우 (서서)',q:'덤벨 원암 로우 서서 한손 짚고',reps:'좌우 각 10회',sets:2,how:'한 손으로 기구 기둥을 짚고 상체를 45도 숙여 등은 평평하게. 아령을 팔꿈치부터 허리 쪽으로 당기기.'},
+  {id:'knee',name:'매달려 무릎 올리기',q:'행잉 니레이즈 자세',reps:'8~10회',sets:2,how:'턱걸이 손잡이에 매달려(또는 딥스 손잡이에 팔 버티고) 무릎을 배꼽 높이까지 천천히. 몸 흔들지 말기. 허리 아프면 뺌.'},
+  {id:'carry',name:'아령 한 손 들고 걷기',q:'수트케이스 캐리 운동',reps:'좌우 각 20걸음',sets:2,how:'아령 하나를 옆에 들고 몸이 기울지 않게 똑바로 걷기. 허리 버티는 힘(코어)을 서서 기르는 동작.'},
  ]},
- light:{name:'가볍게',min:7,list:[
-  {id:'birddog',name:'버드독',reps:'좌우 각 6회',sets:2,how:'천천히, 허리 안 아픈 범위에서만.'},
-  {id:'deadbug',name:'데드버그',reps:'좌우 각 6회',sets:2,how:'허리를 바닥에 붙인 채. 다리를 덜 내려도 돼요.'},
-  {id:'plank',name:'플랭크 (무릎 대도 OK)',reps:'20초',sets:2,how:'힘들면 무릎을 바닥에 대고.'},
-  {id:'neg',name:'네거티브 턱걸이',reps:'3회',sets:2,how:'발판·점프로 턱을 봉 위에 올린 뒤 3~5초에 걸쳐 천천히 내려오기.'},
-  {id:'row',name:'아령 원암 로우 (가볍게)',reps:'좌우 각 10회',sets:1,how:'평소보다 가벼운 무게로. 등 평평하게.'},
+ light:{name:'가볍게',min:8,list:[
+  {id:'hang',name:'매달리기',q:'데드행 매달리기 효과 자세',reps:'20~30초',sets:2,how:'턱걸이 손잡이에 그냥 매달리기. 어깨는 살짝 내려 힘주고, 허리를 늘린다는 느낌. 발이 닿는 높이면 무릎 굽혀서.'},
+  {id:'neg',name:'네거티브 턱걸이',q:'네거티브 풀업 하는법',reps:'3회',sets:2,how:'발판을 밟고 턱을 봉 위에 올린 뒤 3~5초에 걸쳐 천천히 내려오기.'},
+  {id:'pushh',name:'손잡이 팔굽혀펴기',q:'푸시업 바 팔굽혀펴기 자세',reps:'8~12회',sets:2,how:'아래 푸시업 손잡이를 잡고. 몸은 머리~발뒤꿈치 일직선, 엉덩이 처지지 않게. 힘들면 딥스 손잡이를 짚고 서서 비스듬히(인클라인).'},
+  {id:'sq',name:'맨몸 스쿼트',q:'맨몸 스쿼트 올바른 자세',reps:'15회',sets:2,how:'팔을 앞으로 뻗고 엉덩이를 뒤로 빼며 앉기. 의자에 살짝 닿았다 일어나도 OK.'},
+  {id:'row',name:'아령 원암 로우 (가볍게)',q:'덤벨 원암 로우 서서 한손 짚고',reps:'좌우 각 10회',sets:1,how:'기둥 짚고, 평소보다 천천히. 등 평평하게.'},
  ]},
  rec:{name:'회복',min:8,list:[
-  {id:'walk',name:'가볍게 걷기',reps:'3~5분',sets:1,how:'공장 안을 편하게 걷기. 오래 가만히 있는 것보다 낫다고 알려져 있어요.'},
-  {id:'tilt',name:'벽 기대 골반 기울이기',reps:'10회',sets:1,how:'배에 힘 줘 허리를 벽 쪽으로 눌렀다 풀기. 아프지 않은 범위.'},
-  {id:'catcow',name:'서서 고양이-낙타 (작게)',reps:'8회',sets:1,how:'손을 허벅지에 짚고 범위를 작게.'},
-  {id:'hip',name:'고관절 앞쪽 늘리기',reps:'좌우 각 20초',sets:1,how:'엉덩이 조이고 골반을 앞으로. 허리 젖히지 않기.'},
-  {id:'chest',name:'기둥 짚고 가슴 늘리기',reps:'좌우 각 20초',sets:1,how:'팔꿈치 어깨 높이, 몸을 반대로 천천히.'},
-  {id:'chin',name:'턱 당기기',reps:'10회',sets:1,how:'3초씩. 고개 숙이지 말고 뒤로 밀기.'},
-  {id:'birddog',name:'버드독 (통증 없을 때만)',reps:'좌우 각 5회',sets:1,how:'아프면 빼요.'},
+  {id:'walk',name:'가볍게 걷기',q:'허리 통증 걷기 운동',reps:'3~5분',sets:1,how:'공장 안을 편하게 걷기. 오래 가만히 있는 것보다 낫다고 알려져 있어요.'},
+  {id:'hangl',name:'발 닿게 반만 매달리기',q:'철봉 매달리기 허리 스트레칭',reps:'20초 × 2',sets:1,how:'턱걸이 손잡이를 잡고 발은 바닥에 둔 채 무릎을 굽혀 몸무게 절반만 실어 허리를 늘리기. 아프면 바로 서기.'},
+  {id:'tilt',name:'벽 기대 골반 기울이기',q:'벽 골반 기울이기 운동',reps:'10회',sets:1,how:'배에 힘 줘 허리를 벽 쪽으로 눌렀다 풀기. 아프지 않은 범위.'},
+  {id:'catcow',name:'서서 고양이-낙타 (작게)',q:'서서 하는 고양이 낙타 스트레칭',reps:'8회',sets:1,how:'손을 허벅지에 짚고 범위를 작게.'},
+  {id:'hip',name:'고관절 앞쪽 늘리기',q:'서서 고관절 굴곡근 스트레칭',reps:'좌우 각 20초',sets:1,how:'엉덩이 조이고 골반을 앞으로. 허리 젖히지 않기.'},
+  {id:'chest',name:'기둥 짚고 가슴 늘리기',q:'문틀 가슴 스트레칭',reps:'좌우 각 20초',sets:1,how:'팔꿈치 어깨 높이, 기구 기둥에 대고 몸을 반대로 천천히.'},
+  {id:'chin',name:'턱 당기기',q:'턱 당기기 운동 거북목',reps:'10회',sets:1,how:'3초씩. 고개 숙이지 말고 뒤로 밀기.'},
  ]},
 };
+const ytUrl=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const STRQ={catcow:'서서 하는 고양이 낙타 스트레칭',tilt:'벽 골반 기울이기 운동',ext:'서서 허리 젖히기 맥켄지',ham:'서서 햄스트링 스트레칭',rot:'서서 흉추 회전 스트레칭',hip:'서서 고관절 굴곡근 스트레칭',chest:'문틀 가슴 스트레칭',scap:'날개뼈 모으기 운동',chin:'턱 당기기 운동 거북목',neck:'목 옆 스트레칭 승모근',wflex:'손목 굴곡근 스트레칭',wext:'손목 신전근 스트레칭 테니스엘보'};
 
 /* ───────── 날짜·시간 도구 ───────── */
 const $=s=>document.querySelector(s);
@@ -429,7 +433,7 @@ function renderStr(){
   const L=STR.filter(s=>(strArea==='전체'||s.area===strArea)&&!(bm&&s.heavy));
   $('#strList').innerHTML=L.map(s=>`<div class="card str"><div class="row"><h3>${esc(s.name)}</h3><span class="tag">${s.area}</span>${s.heavy?'<span class="tag r">허리 아픈 날 제외</span>':''}<span class="sp"></span><b>${s.sec}초</b></div>
     <ol>${s.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ol><div class="care">⚠ ${esc(s.care)}</div>
-    <button class="sm" style="margin-top:8px" data-a="doStr" data-id="${s.id}">▶ 지금 하기</button></div>`).join('')+
+    <div class="row" style="margin-top:8px"><button class="sm" data-a="doStr" data-id="${s.id}">⏱ 지금 하기</button>${STRQ[s.id]?`<a class="yt" href="${ytUrl(STRQ[s.id])}" target="_blank" rel="noopener">▶ 영상 보기</a>`:''}</div></div>`).join('')+
     (bm?`<div class="mut">빠진 동작 ${STR.filter(s=>s.heavy).length}개: ${STR.filter(s=>s.heavy).map(s=>s.name).join(', ')}</div>`:'');
 }
 
@@ -454,7 +458,7 @@ function renderEx(){
   const items=R.list.map(e=>{
     const arr=wo.sets[e.id]||[];tot+=e.sets;
     const chips=Array.from({length:e.sets},(_,i)=>{if(arr[i])dn++;return `<button class="${arr[i]?'done':''}" data-a="set" data-id="${e.id}" data-n="${i}">${arr[i]?'✓':''} ${i+1}세트</button>`;}).join('');
-    return `<div class="ex"><div class="row"><h3>${esc(e.name)}</h3><span class="sp"></span><b>${esc(e.reps)}</b></div><div class="mut">${esc(e.how)}</div><div class="sets">${chips}</div></div>`;
+    return `<div class="ex"><div class="row"><h3>${esc(e.name)}</h3><span class="sp"></span><b>${esc(e.reps)}</b></div><div class="mut">${esc(e.how)}</div><div class="sets">${chips}${e.q?`<a class="yt" href="${ytUrl(e.q)}" target="_blank" rel="noopener">▶ 영상</a>`:''}</div></div>`;
   }).join('');
   $('#exBody').innerHTML=`
   <div class="card"><h2>오늘 컨디션</h2>${condButtons(k)}</div>
