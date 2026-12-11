@@ -126,6 +126,8 @@ textarea,input.tx{font:inherit;font-size:15px;background:#0f172a;color:var(--tx)
     </div>
     <div class="row" style="margin-top:12px">
       <button class="sm" data-a="testAlert">🔔 알림 시험</button>
+      <button class="sm" data-a="testLater" data-v="1">1분 뒤</button>
+      <button class="sm" data-a="testLater" data-v="5">5분 뒤</button>
       <span class="sp"></span>
       <button class="sm" data-a="export">⬇ 백업</button>
       <button class="sm" data-a="import" id="btnImp">⬆ 백업 불러오기</button>
@@ -781,6 +783,10 @@ document.addEventListener('click',e=>{
    case 'brkSkip':brkResolve('skip');break;
    case 'opt':S.set[k]=!S.set[k];save();if(k==='noti'&&S.set.noti)askNoti();if(k==='wake'){S.set.wake?wake():releaseWake();}renderTimer();break;
    case 'testAlert':askNoti().then(()=>{buzz([300,150,300]);notify('🔔 알림 시험','이게 보이면(워치에도) 휴식 알림이 와요.');});break;
+   case 'testLater':askNoti().then(()=>{const m=+v,due=Date.now()+m*60000;
+     alert(m+'분 뒤 알림 시험을 맞췄어요.\n지금 화면을 끄고 핏3가 울리는지 보세요.');
+     setTimeout(()=>{const late=Math.round((Date.now()-due)/1000);buzz([300,150,300,150,300]);
+       notify('🔔 '+m+'분 뒤 알림 시험',late<=20?'제때 왔어요 ✅ (화면 꺼져도 OK)':'⚠ '+(late>=60?Math.floor(late/60)+'분 ':'')+(late%60)+'초 늦게 왔어요');},m*60000);});break;
    case 'back':S.backMode=!S.backMode;save();renderPage();break;
    case 'area':strArea=v;renderStr();break;
    case 'doStr':{const s=byId(b.dataset.id);brkMode='free';free={start:Date.now(),len:s.sec*1000};cdBuzzed=false;showBrk([s.id]);break;}
